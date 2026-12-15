@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b18">
+<title>PIVOTE PRO</title>
+<style>
+:root{--bg:#0d1512;--panel:#17231e;--panel2:#203129;--green:#9be15d;--muted:#a8b7ad;--line:#304238;--white:#f3f7f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#14251d,#263d2d);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:800}.hero{font-size:28px;font-weight:900;margin:5px 0}.sub{color:var(--muted);font-size:13px}
+main{max-width:720px;margin:auto;padding:16px 14px 92px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{display:block;font-size:21px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:#101b18;border-top:1px solid var(--line);padding:8px 5px max(8px,env(safe-area-inset-bottom));z-index:3}
+nav button{background:none;border:0;color:var(--muted);font-size:12px;padding:7px 2px}nav button.active{color:var(--green);font-weight:800}
+button,.btn{border:0;border-radius:11px;padding:11px 13px;background:var(--green);color:#142016;font-weight:800;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}
+h2{font-size:21px;margin:8px 0 12px}h3{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}.days button{padding:10px 2px;background:var(--panel2);color:var(--white)}.days button.selected{background:var(--green);color:#142016}
+.exercise{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}.exercise input{width:20px;height:20px;accent-color:var(--green);margin-top:2px}.exercise p{margin:4px 0 0;color:var(--muted);font-size:13px}.time{font-size:12px;color:var(--green);white-space:nowrap}
+.progress{height:9px;background:#314238;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+.pill{display:inline-block;background:#263c2d;color:var(--green);padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.option{display:block;background:var(--panel2);padding:12px;border-radius:11px;margin:8px 0;border:1px solid var(--line)}.option input{accent-color:var(--green);margin-right:8px}
+input[type=range]{width:100%;accent-color:var(--green)}.hidden{display:none!important}.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">ENTRENAMIENTO INDIVIDUAL · PUESTO 5</div><div class="hero">PIVOTE PRO ⚽</div><div class="sub">Defensa · Técnica · Táctica — tu entrenador personal</div></header>
+<main>
+<section id="home">
+ <div class="stats"><div class="stat"><b>5 días</b><span>POR SEMANA</span></div><div class="stat"><b>45 min</b><span>POR SESIÓN</span></div><div class="stat"><b id="percent">0%</b><span>PROGRESO SEMANAL</span></div></div>
+ <div class="card"><div class="row"><h3>Tu semana</h3><span class="pill">Pivote completo</span></div><p class="muted">Cinco sesiones para desarrollar defensa, técnica, distribución, capacidad física e inteligencia táctica. Sábado y domingo: descanso o actividad suave.</p><div class="progress"><span id="bar"></span></div><p class="muted" id="count">0 de 35 bloques completados</p><button onclick="show('train')">Empezar entrenamiento</button></div>
+ <h2>Enfoque de la semana</h2>
+ <div class="card"><h3>Tu objetivo como número 5</h3><p class="muted">Recuperar sin desordenarte, ofrecer una línea de pase, recibir perfilado, proteger el centro y elegir cuándo jugar simple o cambiar la orientación.</p></div>
+</section>
+<section id="train" class="hidden">
+ <h2>Entrenamientos</h2><p class="muted">Elegí un día. Marcá cada bloque al terminarlo.</p><div class="days" id="days"></div>
+ <div class="card"><div class="row"><h3 id="sessionTitle"></h3><span class="pill">45 MIN</span></div><p class="muted" id="sessionGoal"></p><div id="exercises"></div><p class="muted">Trabajá con control y buena técnica. Descansá si perdés calidad o aparece dolor.</p><button class="secondary" onclick="resetDay()">Reiniciar este día</button></div>
+</section>
+<section id="tactics" class="hidden">
+ <h2>Entrenador táctico</h2>
+ <div class="card"><span class="pill">SITUACIÓN DE JUEGO 01</span><h3 style="margin-top:10px">Recibís de espaldas en el círculo central. Un rival se acerca por detrás y tenés un compañero libre a tu derecha. ¿Qué hacés?</h3>
+ <label class="option"><input type="radio" name="q" value="a">Controlar y girar inmediatamente, sin mirar.</label>
+ <label class="option"><input type="radio" name="q" value="b">Escanear antes de recibir, orientar el cuerpo y decidir entre girar o jugar de primera.</label>
+ <label class="option"><input type="radio" name="q" value="c">Conducir directamente hacia el rival.</label>
+ <button onclick="answer()">Comprobar respuesta</button><p id="feedback" class="muted"></p></div>
+ <h2>Principios del pivote</h2><div class="card"><p>1. Mirá antes de recibir.</p><p>2. Perfilate para ver más de una opción.</p><p>3. Protegé el espacio central.</p><p>4. Anticipá cuando tengas una señal clara; no persigas a ciegas.</p><p>5. Después de pasar, volvé a ofrecer apoyo o cubrí el espacio.</p></div>
+</section>
+
+<section id="coach" class="hidden">
+ <h2>Entrenador personal</h2>
+ <p class="muted">Elegí un ejercicio para recibir instrucciones, errores frecuentes y una comprobación de técnica. Esta guía funciona sin Internet.</p>
+ <div class="card">
+  <label for="coachExercise"><b>Ejercicio</b></label>
+  <select id="coachExercise" style="width:100%;margin-top:8px;padding:12px;border-radius:10px;background:#203129;color:#f3f7f3;border:1px solid #304238" onchange="coachGuide()"></select>
+  <div id="coachContent" style="margin-top:14px"></div>
+ </div>
+ <div class="card"><h3>Corrección de técnica</h3>
+ <p class="muted">Esta versión te guía con instrucciones y autoevaluación. No puede ver tu cuerpo ni corregir automáticamente mediante la cámara. Para eso habría que incorporar análisis de vídeo con un modelo compatible con el teléfono.</p></div>
+</section>
+
+<section id="progress" class="hidden">
+ <h2>Evaluación personal</h2><p class="muted">Puntuate del 1 al 5. Repetí la evaluación cada cuatro semanas en condiciones parecidas.</p>
+ <div class="card" id="ratings"></div><div class="card"><h3>Sesiones completadas</h3><div class="row"><b id="sessionsDone">0 / 5</b><span class="pill">Esta semana</span></div><p class="muted">El progreso se guarda en este dispositivo.</p><button class="secondary" onclick="exportData()">Exportar mi progreso</button></div>
+</section>
+<section id="profile" class="hidden">
+ <h2>Mi perfil</h2><div class="card"><p><b>Posición:</b> Pivote defensivo / número 5</p><p><b>Estilo:</b> Pivote completo</p><p><b>Nivel:</b> Intermedio</p><p><b>Pie dominante:</b> Derecho</p><p><b>Lugar:</b> Patio</p><p><b>Material:</b> Conos y balón</p><p><b>Disponibilidad:</b> 5 días por semana</p></div>
+ <div class="card"><h3>Cómo usar PIVOTE PRO</h3><p class="muted">1. Elegí el día. 2. Leé la explicación. 3. Prepará los conos y el balón. 4. Completá los bloques. 5. Registrá tu evaluación.</p><p class="muted">No necesitás conexión a Internet para usar esta versión.</p></div>
+</section>
+<div class="foot">PIVOTE PRO · Versión local sin conexión</div>
+</main>
+<nav><button class="active" data-page="home" onclick="show('home')">⌂<br>Inicio</button><button data-page="train" onclick="show('train')">⚽<br>Entrenar</button><button data-page="tactics" onclick="show('tactics')">🧠<br>Táctica</button><button data-page="coach" onclick="show('coach')">🎓<br>Coach</button><button data-page="progress" onclick="show('progress')">▥<br>Progreso</button></nav>
+<script>
+const sessions=[
+{day:"LUN",title:"Lunes · Defensa",goal:"Recuperación, anticipación, desplazamientos y defensa individual.",blocks:[["Calentamiento","8 min","Movilidad, trote suave, desplazamientos laterales y activación con balón."],["Posición defensiva","7 min","4 × 30 s. Desplazate lateralmente entre dos conos, con pasos cortos y equilibrio."],["Cierre de espacios","8 min","4 × 45 s. Avanzá hacia un cono, frená equilibrado y retrocedé a tu posición."],["Anticipación","8 min","4 × 6 repeticiones. Desde una posición inicial, reaccioná y llegá a una puerta de conos."],["Recuperación y salida","8 min","4 × 45 s. Simulá recuperar el balón, controlarlo y conducir hacia una salida."],["Desafío defensivo","3 min","Completá un circuito defensivo manteniendo el equilibrio y el control."],["Vuelta a la calma","3 min","Caminata y movilidad suave."]]},
+{day:"MAR",title:"Martes · Técnica",goal:"Primer control, giros, conducción y salida de presión.",blocks:[["Calentamiento con balón","8 min","Movilidad y conducción suave con ambos pies."],["Dominio del balón","7 min","Toques cortos con interior, exterior y planta del pie."],["Control orientado","8 min","4 × 10. Recibí el balón y orientalo hacia una puerta lateral."],["Giros de pivote","8 min","4 × 8. Controlá, girá hacia ambos perfiles y salí conduciendo."],["Salida de presión","8 min","4 × 45 s. Simulá recibir de espaldas, proteger y escapar por una puerta."],["Desafío técnico","3 min","Secuencia de control, giro y conducción sin perder el balón."],["Vuelta a la calma","3 min","Movilidad suave y respiración."]]},
+{day:"MIÉ",title:"Miércoles · Distribución",goal:"Precisión, recepción, pase y circulación del balón.",blocks:[["Calentamiento","8 min","Movilidad y pases suaves contra una pared segura o conducción."],["Precisión","7 min","4 × 10 pases intentando atravesar puertas de conos."],["Recepción y pase","8 min","4 × 8. Pasá contra una pared segura y controlá orientado al volver."],["Distribución","8 min","Alterná pases cortos y medianos hacia diferentes objetivos."],["Dos perfiles","8 min","Alterná pie derecho e izquierdo con pausas breves."],["Desafío de precisión","3 min","Intentá acertar cinco pases consecutivos a una puerta."],["Vuelta a la calma","3 min","Movilidad suave."]]},
+{day:"JUE",title:"Jueves · Capacidad física",goal:"Agilidad, equilibrio, aceleración y cambios de dirección.",blocks:[["Calentamiento","8 min","Movilidad de tobillos, cadera y rodillas; trote suave."],["Agilidad","7 min","4 recorridos entre conos con cambios de dirección controlados."],["Aceleración y frenado","8 min","5 recorridos cortos de 5–8 m, frenando de forma controlada."],["Desplazamiento lateral","8 min","4 × 30 s de desplazamiento lateral con descanso suficiente."],["Agilidad con balón","8 min","4 recorridos conduciendo, frenando y cambiando de dirección."],["Desafío físico","3 min","Un recorrido técnico-físico a ritmo controlado."],["Vuelta a la calma","3 min","Caminata y movilidad."]]},
+{day:"VIE",title:"Viernes · Inteligencia táctica",goal:"Escaneo, posicionamiento, coberturas y toma de decisiones.",blocks:[["Calentamiento","8 min","Movilidad y conducción suave."],["Escaneo","7 min","Antes de recibir, mirá sobre ambos hombros. Repetí 10 veces."],["Orientación corporal","8 min","Colocá tres puertas de conos. Recibí y orientá el cuerpo hacia una salida."],["Cobertura","8 min","Simulá proteger el espacio central y desplazarte hacia zonas laterales."],["Decisión y distribución","8 min","Elegí entre dos salidas, controlá y pasá hacia el objetivo correspondiente."],["Desafío táctico","3 min","Secuencia de escaneo, control, giro y pase."],["Vuelta a la calma","3 min","Caminata y movilidad suave."]]}
+];
+let day=0,done=JSON.parse(localStorage.getItem("pp_done")||"[]"),scores=JSON.parse(localStorage.getItem("pp_scores")||'{"Control":3,"Pase":3,"Defensa":3,"Escaneo":3}');
+function save(){localStorage.setItem("pp_done",JSON.stringify(done));localStorage.setItem("pp_scores",JSON.stringify(scores));update()}
+function show(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="train")renderDay();if(id==="progress")renderRatings();window.scrollTo(0,0)}
+function renderDay(){document.getElementById("days").innerHTML=sessions.map((s,i)=>`<button class="${day===i?"selected":""}" onclick="day=${i};renderDay()">${s.day}</button>`).join("");let s=sessions[day];document.getElementById("sessionTitle").textContent=s.title;document.getElementById("sessionGoal").textContent=s.goal;document.getElementById("exercises").innerHTML=s.blocks.map((b,i)=>`<label class="exercise"><input type="checkbox" ${done.includes(day+"-"+i)?"checked":""} onchange="toggle(${day},${i},this.checked)"><span style="flex:1"><b>${i+1}. ${b[0]}</b><p>${b[2]}</p></span><span class="time">${b[1]}</span></label>`).join("")}
+function toggle(d,i,v){let k=d+"-"+i;if(v&&!done.includes(k))done.push(k);if(!v)done=done.filter(x=>x!==k);save()}
+function resetDay(){done=done.filter(x=>!x.startsWith(day+"-"));save();renderDay()}
+function update(){let n=done.length,p=Math.round(n/35*100);document.getElementById("percent").textContent=p+"%";document.getElementById("bar").style.width=p+"%";document.getElementById("count").textContent=n+" de 35 bloques completados";document.getElementById("sessionsDone").textContent=sessions.filter((s,i)=>s.blocks.every((b,j)=>done.includes(i+"-"+j))).length+" / 5"}
+function answer(){let v=document.querySelector('input[name="q"]:checked');document.getElementById("feedback").textContent=!v?"Elegí una respuesta.":v.value==="b"?"Correcto. Escanear antes de recibir te permite conocer la presión. No siempre hay que girar: el pase de primera puede ser mejor.":"No es la mejor opción. Como pivote, primero necesitás información: mirá antes de recibir y elegí la salida más segura."}
+function renderRatings(){document.getElementById("ratings").innerHTML=Object.entries(scores).map(([k,v])=>`<div style="margin:12px 0"><div class="row"><b>${k}</b><span class="pill">${v}/5</span></div><input aria-label="${k}" type="range" min="1" max="5" value="${v}" oninput="scores['${k}']=+this.value;save();renderRatings()"></div>`).join("")}
+function exportData(){let txt="PIVOTE PRO - EVALUACIÓN\n"+Object.entries(scores).map(([k,v])=>k+": "+v+"/5").join("\n")+"\nBloques completados: "+done.length+"/35";let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="mi-progreso-pivote-pro.txt";a.click();URL.revokeObjectURL(a.href)}
+
+const coachTips = [
+ {match:/calentamiento|movilidad/i,how:"Empezá suave y aumentá el ritmo gradualmente. Mové tobillos y cadera; después hacé desplazamientos cortos.",avoid:"No arranques a máxima velocidad ni hagas movimientos bruscos en frío.",check:"Sentís el cuerpo preparado, pero no estás agotado."},
+ {match:/defensiva|lateral|cierre|cobertura/i,how:"Separá los pies al ancho de hombros, flexioná ligeramente las rodillas y usá pasos cortos. Mantené el pecho estable y mirá al frente.",avoid:"No cruces los pies, no te inclines demasiado ni te lances hacia el cono.",check:"Podés cambiar de dirección sin perder el equilibrio y quedás listo para moverte otra vez."},
+ {match:/anticipación|reacción/i,how:"Observá primero la señal o el objetivo. Arrancá cuando corresponda y llegá a la puerta de conos con control.",avoid:"No adivines antes de la señal ni te tires al suelo.",check:"Reaccionás a la señal correcta y terminás equilibrado."},
+ {match:/recuperación|salida/i,how:"Al llegar al balón, asegurá el control con el pie más alejado de la presión imaginaria y conducí hacia el espacio libre.",avoid:"No golpees el balón demasiado lejos ni salgas mirando solamente al suelo.",check:"Recuperás, controlás cerca del pie y salís hacia una puerta definida."},
+ {match:/dominio|conducción/i,how:"Usá toques suaves con interior y exterior de ambos pies. Mantené el balón cerca para poder tocarlo de nuevo enseguida.",avoid:"No golpees el balón demasiado fuerte ni hagas todos los toques con la punta.",check:"El balón queda a una distancia que te permite controlarlo en el siguiente toque."},
+ {match:/control|recepción|giro|presión/i,how:"Antes de recibir, mirá el espacio. Orientá el primer toque hacia una salida y usá el cuerpo para proteger el balón.",avoid:"No controles siempre debajo del cuerpo ni gires hacia una zona imaginariamente ocupada.",check:"El primer toque te deja preparado para pasar o conducir."},
+ {match:/pase|precisión|distribución|dos perfiles/i,how:"Levantá la mirada, apuntá el pie de apoyo hacia el objetivo y golpeá con el interior para pases cortos. Ajustá la fuerza a la distancia.",avoid:"No pases sin mirar ni uses la misma fuerza para todas las distancias.",check:"El balón llega jugable al objetivo y podés repetir con ambos pies."},
+ {match:/agilidad|aceleración|frenado|físico/i,how:"Usá pasos cortos al acercarte al cono. Acelerá progresivamente y reducí la velocidad con varios pasos antes de detenerte.",avoid:"No claves el pie ni bloquees la rodilla para frenar de golpe.",check:"Cambiás de dirección y terminás estable, sin resbalar ni sentir dolor."},
+ {match:/escaneo|orientación|decisión|táctico/i,how:"Antes de recibir, girá la cabeza para mirar por encima de ambos hombros. Colocate de medio perfil para ver el balón y las salidas.",avoid:"No recibas siempre completamente de espaldas ni fuerces un pase difícil solo por jugar hacia adelante.",check:"Podés identificar una salida antes del control y elegir la opción más segura."}
+];
+function coachGuide(){
+ const name=document.getElementById("coachExercise").value;
+ const tip=coachTips.find(t=>t.match.test(name))||{how:"Leé la consigna y empezá despacio. Priorizá una postura estable y movimientos controlados.",avoid:"No aceleres si perdés el control de la técnica.",check:"Terminás cada repetición equilibrado y sin dolor."};
+ document.getElementById("coachContent").innerHTML=`<h3>Cómo hacerlo</h3><p class="muted">${tip.how}</p><h3 style="margin-top:14px">Errores que tenés que evitar</h3><p class="muted">${tip.avoid}</p><h3 style="margin-top:14px">Cómo comprobarlo</h3><p class="muted">${tip.check}</p><div style="margin-top:14px;padding:11px;background:#203129;border-radius:10px"><b>Consejo del entrenador</b><p class="muted">Grabá una repetición desde un costado o de frente y revisá estos puntos. La calidad del movimiento importa más que la velocidad. Si aparece dolor, detené el ejercicio.</p></div>`;
+}
+function initCoach(){
+ const names=[...new Set(sessions.flatMap(s=>s.blocks.map(b=>b[0])))];
+ document.getElementById("coachExercise").innerHTML=names.map(n=>`<option value="${n}">${n}</option>`).join("");
+ coachGuide();
+}
+
+initCoach();renderDay();renderRatings();update();
+</script>
+</body></html>
